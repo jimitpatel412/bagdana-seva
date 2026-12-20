@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bagdana utara availability</title>
+<meta name="claude:search" content="A live overnight-stay (utara) availability board for a large pilgrimage festival, in Gujarati with an English switch. Each stay place shows as a big coloured card with free spaces, who it is for (men, women, families), how full it is and whether blankets are available. A switch at the top opens the volunteer view, where volunteers update how many people are staying with large buttons.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Vadodara:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#17120d);--ink:light-dark(#1d1a16,#f4efe8);--soft:light-dark(#f6f1ea,#241c14);--line:light-dark(#e4dccf,#3a2e22);--mut:light-dark(#6b6157,#b9ad9f);--saf:#e8740c;--saf-d:#b45606;--open:#1d7a35;--fill:#f2b705;--full:#c42b22;--closed:#5d6166}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 "Hind Vadodara","Noto Sans Gujarati",system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit}button{cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--saf);outline-offset:2px}
+header{background:var(--saf);color:#fff}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding-top:14px}
+.jay{font-weight:700;font-size:20px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:flex;background:rgba(0,0,0,.18);border-radius:24px;padding:3px}
+.seg button{border:0;background:transparent;color:#fff;border-radius:21px;padding:6px 14px;min-height:42px;font-weight:700}
+.seg button[aria-pressed=true]{background:#fff;color:var(--saf-d)}
+.lang{background:#fff;color:var(--saf-d);border:0;border-radius:22px;padding:6px 16px;min-height:44px;font-weight:700}
+h1{font-size:clamp(34px,7vw,52px);line-height:1.05;margin:10px 0 4px}
+.sub{margin:0;font-size:17px;opacity:.95}
+.total{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;padding:12px 0 16px}
+.total b{font-size:clamp(40px,9vw,64px);line-height:1}
+.total span{font-size:19px;font-weight:600}
+.bar{display:flex;flex-wrap:wrap;gap:8px;padding:14px 0}
+.chip{border:2px solid var(--saf);background:transparent;color:var(--ink);border-radius:26px;padding:6px 16px;min-height:48px;font-weight:600}
+.chip[aria-pressed=true]{background:var(--saf);color:#fff}
+.mode{font-size:15px;display:flex;align-items:center;gap:8px;margin:0 0 6px}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--closed);flex:none}
+.mode.live .dot{background:var(--open)}
+#cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px;padding-bottom:18px}
+.card{border-radius:18px;padding:18px 18px 16px;color:#fff;display:flex;flex-direction:column;gap:6px;min-height:220px}
+.card.open{background:var(--open)}.card.filling{background:var(--fill);color:#1d1a16}.card.full{background:var(--full)}.card.closed{background:var(--closed)}
+.card .nm{font-size:26px;font-weight:700;line-height:1.15}
+.card .who{align-self:flex-start;background:rgba(255,255,255,.92);color:#1d1a16;border-radius:20px;padding:2px 12px;font-size:16px;font-weight:700}
+.card .st{font-size:24px;font-weight:700;line-height:1.15;margin-top:4px}
+.card .sp{font-size:19px}
+.card .sp b{font-size:32px}
+.meter{height:12px;border-radius:6px;background:rgba(255,255,255,.35);overflow:hidden}
+.card.filling .meter{background:rgba(0,0,0,.15)}
+.meter i{display:block;height:100%;background:currentColor;border-radius:6px}
+.card .bl{font-size:16px;font-weight:600}
+.card .up{font-size:15px;opacity:.92;margin-top:auto}
+.card .stale{background:rgba(0,0,0,.28);border-radius:10px;padding:6px 10px;font-size:15px}
+.card a{align-self:flex-start;background:#fff;color:#1d1a16;text-decoration:none;font-weight:700;border-radius:24px;padding:10px 18px;min-height:44px}
+.empty{padding:30px 0;font-size:20px}
+.note{font-size:14px;color:var(--mut);padding:4px 0 30px}
+footer{background:var(--soft);border-top:1px solid var(--line);padding:16px 0 26px;font-size:15px}
+#vol h2{font-size:30px;line-height:1.1;margin:18px 0 6px}
+.picker{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr));gap:10px;margin:12px 0 18px}
+.pick{border:2px solid var(--line);background:var(--soft);color:var(--ink);border-radius:14px;padding:10px 12px;min-height:64px;text-align:start;display:flex;gap:10px;align-items:center;font-weight:700;font-size:18px;line-height:1.2}
+.pick[aria-pressed=true]{border-color:var(--saf);box-shadow:0 0 0 2px var(--saf)}
+.pick .dot{width:16px;height:16px}
+.panel{background:var(--soft);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:30px}
+.panel h3{margin:0 0 4px;font-size:26px;line-height:1.2}
+.cap{font-size:15px;color:var(--mut);margin:6px 0 0}
+.lbl{font-weight:700;margin:18px 0 8px}
+.big{font-size:22px;font-weight:700}
+.step{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.step button{background:var(--bg);color:var(--ink);border:2px solid var(--line);border-radius:12px;min-width:64px;min-height:56px;font-size:20px;font-weight:700}
+.step input{width:130px;min-height:56px;font:700 26px/1 inherit;text-align:center;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+.save{display:block;width:100%;margin-top:14px;background:var(--saf);color:#fff;border:0;border-radius:14px;min-height:60px;font-size:22px;font-weight:700}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.three button{border:3px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;min-height:56px;font-weight:700;font-size:17px;line-height:1.15;padding:4px}
+.three button[aria-pressed=true]{border-color:var(--saf);background:var(--saf);color:#fff}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:30px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.on{opacity:1}#toast.err{background:var(--full);color:#fff}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="top"><a class="jay" href="../" data-i="jay" style="color:inherit;text-decoration:none">બાપા સીતારામ</a><div class="acts"><div class="seg" role="group" id="views"></div><button class="lang" id="lang">English</button></div></div>
+    <h1 data-i="title">ઉતારા – રાત્રિ રોકાણ</h1>
+    <p class="sub" data-i="sub">બગદાણા ધામ · પૂ. બજરંગદાસ બાપા ૫૦મી પુણ્યતિથિ મહોત્સવ</p>
+    <div class="total" id="total"></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="pub">
+    <div class="bar" role="group" id="whos"></div>
+    <p class="mode" id="mode"><span class="dot"></span><span id="modeTxt"></span></p>
+    <div id="cards" aria-live="polite"></div>
+  </section>
+
+  <section id="vol" hidden>
+    <h2 data-i="volTitle">સ્વયંસેવક: ઉતારાની સ્થિતિ બદલો</h2>
+    <p class="mode" id="mode2"><span class="dot"></span><span id="modeTxt2"></span></p>
+    <p class="lbl" data-i="pick">ઉતારો પસંદ કરો</p>
+    <div class="picker" id="picker"></div>
+    <div class="panel" id="panel" hidden>
+      <h3 id="pName"></h3>
+      <p class="cap" id="pNow"></p>
+      <p class="lbl" id="occLbl"></p>
+      <div class="step">
+        <button data-d="-10">−10</button><button data-d="-1">−1</button>
+        <input id="occ" type="number" inputmode="numeric" min="0" aria-label="staying now">
+        <button data-d="1">+1</button><button data-d="10">+10</button><button data-d="50">+50</button>
+      </div>
+      <p class="cap" id="pFree"></p>
+      <button class="save" id="saveOcc" data-i="saveOcc">સંખ્યા સાચવો</button>
+      <p class="lbl" data-i="blLbl">ધાબળા / ગાદલાં</p>
+      <div class="three" id="blBtns"></div>
+      <p class="lbl" data-i="openLbl">ઉતારો</p>
+      <div class="three" id="ocBtns"></div>
+    </div>
+  </section>
+  <p class="note" data-i="sample">નમૂનાની માહિતી: ડોમનાં નામ, જગ્યા અને સંખ્યા હજી નક્કી નથી.</p>
+</main>
+<footer><div class="wrap" data-i="foot">આ પાનું આપમેળે અપડેટ થાય છે.</div></footer>
+<div id="toast" role="status"></div>
+
+<script>
+{
+const L={
+ gu:{jay:'બાપા સીતારામ',title:'ઉતારા – રાત્રિ રોકાણ',sub:'બગદાણા ધામ · પૂ. બજરંગદાસ બાપા ૫૦મી પુણ્યતિથિ મહોત્સવ',
+  vPub:'ભક્તો',vVol:'સ્વયંસેવક',totalPersons:'વ્યક્તિની જગ્યા હાલ ખાલી',totalRooms:'+ {n} ઓરડા ખાલી',
+  all:'બધા ઉતારા',men:'ભાઈઓ માટે',women:'બહેનો માટે',family:'પરિવાર માટે',
+  open:'જગ્યા છે',filling:'ભરાઈ રહ્યું છે',full:'ભરાઈ ગયું',closed:'બંધ છે',
+  freeP:'આશરે <b>{n}</b> વ્યક્તિની જગ્યા ખાલી',freeR:'<b>{n}</b> ઓરડા ખાલી',noFree:'હાલ જગ્યા નથી',
+  blyes:'ધાબળા મળશે',bllow:'ધાબળા ઓછા છે',blno:'ધાબળા ખલાસ, પોતાના લાવો',
+  justNow:'હમણાં જ અપડેટ થયું',ago:'{n} મિનિટ પહેલાં અપડેટ',agoH:'{n} કલાક પહેલાં અપડેટ',
+  stale:'ઘણા સમયથી અપડેટ નથી, સ્વયંસેવકને પૂછો',dir:'રસ્તો બતાવો',
+  live:'લાઇવ: આપમેળે અપડેટ થાય છે',demo:'ડેમો મોડ: ફેરફાર ફક્ત આ ફોનમાં દેખાશે',loading:'માહિતી આવી રહી છે…',none:'આ પસંદગીમાં કોઈ ઉતારો નથી.',
+  volTitle:'સ્વયંસેવક: ઉતારાની સ્થિતિ બદલો',pick:'ઉતારો પસંદ કરો',occP:'હાલ કેટલા લોકો રોકાયા છે',occR:'હાલ કેટલા ઓરડા ભરેલા છે',
+  saveOcc:'સંખ્યા સાચવો',blLbl:'ધાબળા / ગાદલાં',openLbl:'ઉતારો',bYes:'છે',bLow:'ઓછા',bNo:'ખલાસ',
+  oOpen:'ખુલ્લો',oClosed:'બંધ',oAuto:'',capOf:'કુલ ક્ષમતા {c} · ખાલી {f}',now:'હાલ: {s}',
+  saved:'સાચવ્યું ✓',err:'સાચવી ન શકાયું. નેટવર્ક તપાસી ફરી દબાવો.',
+  sample:'નમૂનાની માહિતી: નંદીગ્રામ અને ગોપાલગ્રામ ધર્મશાળાનાં નામ સાચાં છે; ડોમનાં નામ, ક્ષમતા અને સંખ્યા હજી નક્કી નથી.',
+  foot:'આ પાનું આપમેળે અપડેટ થાય છે. ધર્મશાળામાં ઓરડા વિનામૂલ્યે, પહેલા આવે તેને મળે છે.'},
+ en:{jay:'Bapa Sitaram',title:'Utara – overnight stay',sub:'Bagdana Dham · Pujya Bajrangdas Bapa 50th Punyatithi Mahotsav',
+  vPub:'Devotees',vVol:'Volunteers',totalPersons:'person spaces free right now',totalRooms:'+ {n} rooms free',
+  all:'All places',men:'For men',women:'For women',family:'For families',
+  open:'Space available',filling:'Filling up',full:'Full',closed:'Closed',
+  freeP:'About <b>{n}</b> person spaces free',freeR:'<b>{n}</b> rooms free',noFree:'No space right now',
+  blyes:'Blankets available',bllow:'Few blankets left',blno:'No blankets, bring your own',
+  justNow:'Updated just now',ago:'Updated {n} min ago',agoH:'Updated {n} hr ago',
+  stale:'Not updated for a while, ask a volunteer',dir:'Directions',
+  live:'Live: updates by itself',demo:'Demo mode: changes show only on this phone',loading:'Loading…',none:'No place in this selection.',
+  volTitle:'Volunteer: update utara',pick:'Choose a place',occP:'How many people are staying now',occR:'How many rooms are taken now',
+  saveOcc:'Save count',blLbl:'Blankets / mattresses',openLbl:'Place is',bYes:'Available',bLow:'Few left',bNo:'None',
+  oOpen:'Open',oClosed:'Closed',oAuto:'',capOf:'Capacity {c} · free {f}',now:'Now: {s}',
+  saved:'Saved ✓',err:'Could not save. Check network and press again.',
+  sample:'Sample data: Nandigram and Gopalgram dharamshala names are real; dome names, capacities and counts are not final.',
+  foot:'This page updates by itself. Dharamshala rooms are free, first come first served.'}
+};
+const WHOS=['all','men','women','family'];
+const STALE_MIN=30;
+const now=Date.now();
+const SAMPLE=[
+ {id:'u1',order:1,nameGu:'નંદીગ્રામ ધર્મશાળા',nameEn:'Nandigram Dharamshala',who:'family',unit:'rooms',capacity:120,occupied:112,blankets:'yes',closed:false},
+ {id:'u2',order:2,nameGu:'ગોપાલગ્રામ ધર્મશાળા',nameEn:'Gopalgram Dharamshala',who:'family',unit:'rooms',capacity:100,occupied:100,blankets:'yes',closed:false},
+ {id:'u3',order:3,nameGu:'ઉતારા ડોમ ૧',nameEn:'Utara Dome 1',who:'men',unit:'persons',capacity:3000,occupied:1650,blankets:'yes',closed:false},
+ {id:'u4',order:4,nameGu:'ઉતારા ડોમ ૨',nameEn:'Utara Dome 2',who:'men',unit:'persons',capacity:3000,occupied:2780,blankets:'low',closed:false},
+ {id:'u5',order:5,nameGu:'ઉતારા ડોમ ૩',nameEn:'Utara Dome 3',who:'women',unit:'persons',capacity:3000,occupied:1200,blankets:'yes',closed:false},
+ {id:'u6',order:6,nameGu:'ઉતારા ડોમ ૪',nameEn:'Utara Dome 4',who:'women',unit:'persons',capacity:2500,occupied:2500,blankets:'no',closed:false},
+ {id:'u7',order:7,nameGu:'ઉતારા ડોમ ૫',nameEn:'Utara Dome 5',who:'family',unit:'persons',capacity:2000,occupied:600,blankets:'yes',closed:false},
+ {id:'u8',order:8,nameGu:'ઉતારા ડોમ ૬',nameEn:'Utara Dome 6',who:'family',unit:'persons',capacity:2000,occupied:0,blankets:'yes',closed:true}
+].map((p,i)=>({...p,updatedAt:now-[3,12,1,7,20,4,9,50][i]*60000}));
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let lang='gu';try{lang=localStorage.getItem('utLang')||'gu'}catch(e){}
+let who='all';try{who=localStorage.getItem('utWho')||'all'}catch(e){}
+let places=[],mode='loading',db=null,sel=null,dirty=false;
+
+const t=(k,v={})=>(L[lang][k]??k).replace(/\{(\w+)\}/g,(_,x)=>v[x]??'');
+const num=n=>{const s=Number(n||0).toLocaleString('en-IN');return lang==='gu'?s.replace(/\d/g,d=>'૦૧૨૩૪૫૬૭૮૯'[d]):s};
+const nm=p=>lang==='gu'?(p.nameGu||p.nameEn):(p.nameEn||p.nameGu);
+const free=p=>Math.max(0,(Number(p.capacity)||0)-(Number(p.occupied)||0));
+function status(p){if(p.closed)return 'closed';const c=Number(p.capacity)||0,f=free(p);if(f<=0)return 'full';return c&&f/c<0.15?'filling':'open'}
+const pct=p=>{const c=Number(p.capacity)||0;return c?Math.min(100,Math.round((Number(p.occupied)||0)/c*100)):0};
+const mins=p=>Math.max(0,Math.round((Date.now()-(Number(p.updatedAt)||0))/60000));
+function ago(p){const m=mins(p);if(m<1)return t('justNow');if(m<60)return t('ago',{n:num(m)});return t('agoH',{n:num(Math.floor(m/60))})}
+const COL={open:'open',filling:'fill',full:'full',closed:'closed'};
+
+function texts(){
+ document.documentElement.lang=lang;
+ document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));
+ $('#lang').textContent=lang==='gu'?'English':'ગુજરાતી';
+ const vol=location.hash==='#volunteer';
+ $('#views').innerHTML=[['pub','vPub'],['vol','vVol']].map(([v,k])=>`<button data-v="${v}" aria-pressed="${(v==='vol')===vol}">${esc(t(k))}</button>`).join('');
+ $('#whos').innerHTML=WHOS.map(w=>`<button class="chip" data-w="${w}" aria-pressed="${w===who}">${esc(t(w))}</button>`).join('');
+ $('#pub').hidden=vol;$('#vol').hidden=!vol;
+ for(const [m,tx] of [['#mode','#modeTxt'],['#mode2','#modeTxt2']]){$(m).className='mode'+(mode==='live'?' live':'');$(tx).textContent=t(mode)}
+}
+function total(){
+ if(mode==='loading'){$('#total').innerHTML='';return}
+ const open=places.filter(p=>!p.closed&&(who==='all'||p.who===who));
+ const fp=open.filter(p=>p.unit!=='rooms').reduce((a,p)=>a+free(p),0);
+ const fr=open.filter(p=>p.unit==='rooms').reduce((a,p)=>a+free(p),0);
+ $('#total').innerHTML=`<b>${esc(num(fp))}</b><span>${esc(t('totalPersons'))}${fr?' '+esc(t('totalRooms',{n:num(fr)})):''}</span>`;
+}
+function cards(){
+ if(mode==='loading'){$('#cards').innerHTML='';return}
+ const list=places.filter(p=>who==='all'||p.who===who);
+ if(!list.length){$('#cards').innerHTML=`<p class="empty">${esc(t('none'))}</p>`;return}
+ $('#cards').innerHTML=list.map(p=>{
+  const s=status(p),f=free(p),stale=mins(p)>=STALE_MIN&&s!=='closed';
+  const sp=s==='closed'?'':f>0?t(p.unit==='rooms'?'freeR':'freeP',{n:esc(num(f))}):esc(t('noFree'));
+  const map=/^https:\/\//.test(p.mapUrl||'')?`<a href="${esc(p.mapUrl)}" target="_blank" rel="noopener">${esc(t('dir'))}</a>`:'';
+  const bl=s==='closed'?'':`<div class="bl">${esc(t('bl'+(['yes','low','no'].includes(p.blankets)?p.blankets:'yes')))}</div>`;
+  return `<article class="card ${s}"><div class="nm">${esc(nm(p))}</div><span class="who">${esc(t(['men','women','family'].includes(p.who)?p.who:'all'))}</span>
+   <div class="st">${esc(t(s))}</div>${sp?`<div class="sp">${sp}</div>`:''}
+   ${s!=='closed'?`<div class="meter" role="img" aria-label="${pct(p)}%"><i style="width:${pct(p)}%"></i></div>`:''}${bl}
+   ${stale?`<div class="stale">${esc(t('stale'))}</div>`:''}<div class="up">${esc(ago(p))}</div>${map}</article>`}).join('');
+}
+function panel(){
+ $('#picker').innerHTML=places.map(p=>`<button class="pick" data-id="${esc(p.id)}" aria-pressed="${p.id===sel}"><span class="dot" style="background:var(--${COL[status(p)]})"></span>${esc(nm(p))}</button>`).join('');
+ const p=places.find(x=>x.id===sel);$('#panel').hidden=!p;if(!p)return;
+ $('#pName').textContent=nm(p)+' · '+t(['men','women','family'].includes(p.who)?p.who:'all');
+ $('#pNow').textContent=t('now',{s:t(status(p))})+' · '+ago(p);
+ $('#occLbl').textContent=t(p.unit==='rooms'?'occR':'occP');
+ if(!dirty&&document.activeElement!==$('#occ'))$('#occ').value=Number(p.occupied)||0;
+ const o=Math.max(0,Number($('#occ').value)||0);
+ $('#pFree').textContent=t('capOf',{c:num(p.capacity),f:num(Math.max(0,(Number(p.capacity)||0)-o))});
+ $('#blBtns').innerHTML=[['yes','bYes'],['low','bLow'],['no','bNo']].map(([v,k])=>`<button data-bl="${v}" aria-pressed="${(p.blankets||'yes')===v}">${esc(t(k))}</button>`).join('');
+ $('#ocBtns').innerHTML=[[false,'oOpen'],[true,'oClosed']].map(([v,k])=>`<button data-cl="${v}" aria-pressed="${!!p.closed===v}">${esc(t(k))}</button>`).join('');
+}
+function render(){texts();total();cards();panel()}
+
+let tt;function toast(m,bad){const e=$('#toast');e.textContent=m;e.className='on'+(bad?' err':'');clearTimeout(tt);tt=setTimeout(()=>e.className='',2500)}
+async function save(id,patch){
+ patch.updatedAt=Date.now();
+ const p=places.find(x=>x.id===id);if(!p)return false;
+ patch.status=status({...p,...patch});
+ if(mode!=='live'){Object.assign(p,patch);render();toast(t('saved'));return true}
+ try{await db.doc('places/'+id).update(patch);toast(t('saved'));return true}catch(e){toast(t('err'),true);return false}
+}
+
+$('#lang').addEventListener('click',()=>{lang=lang==='gu'?'en':'gu';try{localStorage.setItem('utLang',lang)}catch(e){}render()});
+$('#views').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;location.hash=b.dataset.v==='vol'?'volunteer':'';scrollTo(0,0)});
+addEventListener('hashchange',render);
+$('#whos').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;who=b.dataset.w;try{localStorage.setItem('utWho',who)}catch(x){}render()});
+$('#picker').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(!b)return;sel=b.dataset.id;dirty=false;panel()});
+document.querySelector('.step').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;const i=$('#occ');i.value=Math.max(0,(Number(i.value)||0)+Number(b.dataset.d));dirty=true;panel()});
+$('#occ').addEventListener('input',()=>{dirty=true;panel()});
+$('#saveOcc').addEventListener('click',async()=>{if(!sel)return;const o=Math.max(0,Math.round(Number($('#occ').value)||0));if(await save(sel,{occupied:o})){dirty=false;panel()}});
+$('#blBtns').addEventListener('click',e=>{const b=e.target.closest('[data-bl]');if(b&&sel)save(sel,{blankets:b.dataset.bl})});
+$('#ocBtns').addEventListener('click',e=>{const b=e.target.closest('[data-cl]');if(b&&sel)save(sel,{closed:b.dataset.cl==='true'})});
+addEventListener('claude:export',e=>e.detail.setRows('#cards',places.map(p=>({Place:nm(p),For:t(p.who),Status:t(status(p)),Free:String(free(p)),Capacity:String(p.capacity??''),Blankets:t('bl'+(p.blankets||'yes')),Updated:ago(p)}))));
+setInterval(()=>{cards();if(!$('#vol').hidden)panel()},30000);
+
+function demo(){if(mode==='live')return;mode='demo';if(!places.length)places=SAMPLE.map(p=>({...p}));render()}
+render();
+(async()=>{
+ const timer=setTimeout(demo,10000);
+ try{db=window.claude?.use?await window.claude.use('db'):null}catch(e){db=null}
+ if(!db){clearTimeout(timer);demo();return}
+ db.collection('places').onSnapshot(s=>{clearTimeout(timer);mode='live';places=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.order||0)-(b.order||0));render()},()=>{clearTimeout(timer);demo()});
+})();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>

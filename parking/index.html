@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bagdana parking status</title>
+<meta name="claude:search" content="A live parking status board for a large pilgrimage festival, in Gujarati with an English switch. Each parking lot shows as a big coloured card: green for space available, yellow for filling up, red for full, with approximate spaces left and when it was last updated. A switch at the top opens the volunteer view, where lot volunteers change a lot's status with large buttons.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Vadodara:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#17120d);--ink:light-dark(#1d1a16,#f4efe8);--soft:light-dark(#f6f1ea,#241c14);--line:light-dark(#e4dccf,#3a2e22);--saf:#e8740c;--saf-d:#b45606;--open:#1d7a35;--fill:#f2b705;--full:#c42b22;--closed:#5d6166}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 "Hind Vadodara","Noto Sans Gujarati",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--saf);outline-offset:2px}
+header{background:var(--saf);color:#fff}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding-top:14px}
+.jay{font-weight:700;font-size:20px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg{display:flex;background:rgba(0,0,0,.18);border-radius:24px;padding:3px}
+.seg button{border:0;background:transparent;color:#fff;border-radius:21px;padding:6px 14px;min-height:42px;font-weight:700}
+.seg button[aria-pressed=true]{background:#fff;color:var(--saf-d)}
+.lang{background:#fff;color:var(--saf-d);border:0;border-radius:22px;padding:6px 16px;min-height:44px;font-weight:700}
+h1{font-size:clamp(34px,7vw,52px);line-height:1.05;margin:10px 0 4px}
+.sub{margin:0;padding-bottom:16px;font-size:17px;opacity:.95}
+.bar{display:flex;flex-wrap:wrap;gap:8px;padding:14px 0}
+.chip{border:2px solid var(--saf);background:transparent;color:var(--ink);border-radius:26px;padding:6px 16px;min-height:48px;font-weight:600}
+.chip[aria-pressed=true]{background:var(--saf);color:#fff}
+.mode{font-size:15px;display:flex;align-items:center;gap:8px;margin:0 0 6px}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--closed);flex:none}
+.mode.live .dot{background:var(--open);animation:p 2s infinite}
+@keyframes p{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.mode.live .dot{animation:none}}
+#cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:14px;padding-bottom:18px}
+.card{border-radius:18px;padding:18px 18px 16px;color:#fff;display:flex;flex-direction:column;gap:6px;min-height:200px}
+.card.open{background:var(--open)}.card.filling{background:var(--fill);color:#1d1a16}.card.full{background:var(--full)}.card.closed{background:var(--closed)}
+.card .code{font-size:46px;font-weight:700;line-height:1}
+.card .nm{font-size:18px;font-weight:600}
+.card .st{font-size:28px;font-weight:700;line-height:1.15;margin-top:4px}
+.card .sp{font-size:19px}
+.card .sp b{font-size:30px}
+.card .up{font-size:15px;opacity:.92;margin-top:auto}
+.card .stale{background:rgba(0,0,0,.28);border-radius:10px;padding:6px 10px;font-size:15px}
+.card a{align-self:flex-start;background:#fff;color:#1d1a16;text-decoration:none;font-weight:700;border-radius:24px;padding:10px 18px;min-height:44px}
+.empty{padding:30px 0;font-size:20px}
+.note{font-size:14px;opacity:.75;padding:4px 0 30px}
+footer{background:var(--soft);border-top:1px solid var(--line);padding:16px 0 26px;font-size:15px}
+footer a{color:inherit}
+/* volunteer */
+#vol h2{font-size:30px;line-height:1.1;margin:18px 0 6px}
+.picker{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;margin:12px 0 18px}
+.pick{border:2px solid var(--line);background:var(--soft);color:var(--ink);border-radius:14px;padding:10px;min-height:64px;text-align:start;display:flex;gap:8px;align-items:center;font-weight:700;font-size:22px}
+.pick[aria-pressed=true]{border-color:var(--saf);box-shadow:0 0 0 2px var(--saf)}
+.pick .dot{width:16px;height:16px}
+.panel{background:var(--soft);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:30px}
+.panel h3{margin:0 0 4px;font-size:26px}
+.stbtns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0 20px}
+.sb{border:3px solid transparent;border-radius:14px;color:#fff;min-height:72px;font-size:21px;font-weight:700}
+.sb.open{background:var(--open)}.sb.filling{background:var(--fill);color:#1d1a16}.sb.full{background:var(--full)}.sb.closed{background:var(--closed)}
+.sb[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 3px #fff}
+.lbl{font-weight:700;margin:0 0 8px}
+.step{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.step button{background:var(--bg);color:var(--ink);border:2px solid var(--line);border-radius:12px;min-width:64px;min-height:56px;font-size:20px;font-weight:700}
+.step input{width:120px;min-height:56px;font:700 26px/1 inherit;text-align:center;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+.save{display:block;width:100%;margin-top:14px;background:var(--saf);color:#fff;border:0;border-radius:14px;min-height:60px;font-size:22px;font-weight:700}
+.cap{font-size:15px;opacity:.8;margin:6px 0 0}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:30px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.on{opacity:1}#toast.err{background:var(--full);color:#fff}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="top"><a class="jay" href="../" data-i="jay" style="color:inherit;text-decoration:none">બાપા સીતારામ</a><div class="acts"><div class="seg" role="group" id="views"></div><button class="lang" id="lang">English</button></div></div>
+    <h1 data-i="title">પાર્કિંગ સ્થિતિ</h1>
+    <p class="sub" data-i="sub">બગદાણા ધામ · પૂ. બજરંગદાસ બાપા ૫૦મી પુણ્યતિથિ મહોત્સવ</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="pub">
+    <div class="bar" role="group" id="sides"></div>
+    <p class="mode" id="mode"><span class="dot"></span><span id="modeTxt"></span></p>
+    <div id="cards" aria-live="polite"></div>
+    <p class="note" data-i="sample">નમૂનાની માહિતી: પાર્કિંગનાં નામ, જગ્યા અને સંખ્યા હજી નક્કી નથી.</p>
+  </section>
+
+  <section id="vol" hidden>
+    <h2 data-i="volTitle">સ્વયંસેવક: સ્થિતિ બદલો</h2>
+    <p class="mode" id="mode2"><span class="dot"></span><span id="modeTxt2"></span></p>
+    <p class="lbl" data-i="pickLot">પાર્કિંગ પસંદ કરો</p>
+    <div class="picker" id="picker"></div>
+    <div class="panel" id="panel" hidden>
+      <h3 id="pName"></h3>
+      <p class="cap" id="pNow"></p>
+      <div class="stbtns" id="stbtns"></div>
+      <p class="lbl" data-i="spacesLbl">ખાલી જગ્યા (આશરે)</p>
+      <div class="step">
+        <button data-d="-50">−50</button><button data-d="-10">−10</button>
+        <input id="spaces" type="number" inputmode="numeric" min="0" aria-label="spaces left">
+        <button data-d="10">+10</button><button data-d="50">+50</button>
+      </div>
+      <p class="cap" id="pCap"></p>
+      <button class="save" id="saveSp" data-i="saveSp">જગ્યા સાચવો</button>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span data-i="foot">આ પાનું આપમેળે અપડેટ થાય છે.</span>
+  </div>
+</footer>
+<div id="toast" role="status"></div>
+
+<script>
+{
+const L={
+ gu:{jay:'બાપા સીતારામ',title:'પાર્કિંગ સ્થિતિ',sub:'બગદાણા ધામ · પૂ. બજરંગદાસ બાપા ૫૦મી પુણ્યતિથિ મહોત્સવ',
+  all:'બધા પાર્કિંગ',bhavnagar:'ભાવનગર / તળાજા / પાલીતાણા તરફથી',mahuva:'મહુવા / જેસર તરફથી',
+  open:'જગ્યા છે',filling:'ભરાઈ રહ્યું છે',full:'ભરાઈ ગયું',closed:'બંધ છે',
+  spaces:'આશરે <b>{n}</b> વાહનની જગ્યા ખાલી',noSpaces:'હાલ જગ્યા નથી',
+  justNow:'હમણાં જ અપડેટ થયું',ago:'{n} મિનિટ પહેલાં અપડેટ',agoH:'{n} કલાક પહેલાં અપડેટ',
+  stale:'ઘણા સમયથી અપડેટ નથી, સ્વયંસેવકને પૂછો',dir:'રસ્તો બતાવો',
+  live:'લાઇવ: આપમેળે અપડેટ થાય છે',demo:'ડેમો મોડ: ફેરફાર ફક્ત આ ફોનમાં દેખાશે',loading:'માહિતી આવી રહી છે…',
+  none:'હજી કોઈ પાર્કિંગ ઉમેરાયું નથી.',
+  sample:'નમૂનાની માહિતી: પાર્કિંગનાં નામ, જગ્યા અને સંખ્યા હજી નક્કી નથી.',
+  foot:'આ પાનું આપમેળે અપડેટ થાય છે.',vPub:'ભક્તો',vVol:'સ્વયંસેવક',
+  volTitle:'સ્વયંસેવક: સ્થિતિ બદલો',pickLot:'પાર્કિંગ પસંદ કરો',spacesLbl:'ખાલી જગ્યા (આશરે)',saveSp:'જગ્યા સાચવો',
+  now:'હાલ: {s}',cap:'કુલ ક્ષમતા: {n}',saved:'સાચવ્યું ✓',err:'સાચવી ન શકાયું. નેટવર્ક તપાસી ફરી દબાવો.'},
+ en:{jay:'Bapa Sitaram',title:'Parking status',sub:'Bagdana Dham · Pujya Bajrangdas Bapa 50th Punyatithi Mahotsav',
+  all:'All parking',bhavnagar:'From Bhavnagar / Talaja / Palitana',mahuva:'From Mahuva / Jesar',
+  open:'Space available',filling:'Filling up',full:'Full',closed:'Closed',
+  spaces:'About <b>{n}</b> vehicle spaces free',noSpaces:'No space right now',
+  justNow:'Updated just now',ago:'Updated {n} min ago',agoH:'Updated {n} hr ago',
+  stale:'Not updated for a while, ask a volunteer',dir:'Directions',
+  live:'Live: updates by itself',demo:'Demo mode: changes show only on this phone',loading:'Loading…',
+  none:'No parking lots added yet.',
+  sample:'Sample data: parking names, locations and numbers are not final.',
+  foot:'This page updates by itself.',vPub:'Devotees',vVol:'Volunteers',
+  volTitle:'Volunteer: change status',pickLot:'Choose a parking lot',spacesLbl:'Spaces free (approx.)',saveSp:'Save spaces',
+  now:'Now: {s}',cap:'Total capacity: {n}',saved:'Saved ✓',err:'Could not save. Check network and press again.'}
+};
+const ST=['open','filling','full','closed'];
+const SIDES=['all','bhavnagar','mahuva'];
+const STALE_MIN=30;
+const SAMPLE=[
+ {id:'p1',order:1,code:'P1',nameGu:'મુખ્ય દરવાજા સામે',nameEn:'Opposite main gate',side:'bhavnagar',capacity:800,spaces:520,status:'open'},
+ {id:'p2',order:2,code:'P2',nameGu:'પુલ પાસે',nameEn:'Near the bridge',side:'bhavnagar',capacity:1200,spaces:180,status:'filling'},
+ {id:'p3',order:3,code:'P3',nameGu:'ગોપાલગ્રામ પાછળ',nameEn:'Behind Gopalgram',side:'bhavnagar',capacity:600,spaces:0,status:'full'},
+ {id:'p4',order:4,code:'P4',nameGu:'તળાજા રોડ',nameEn:'Talaja road',side:'bhavnagar',capacity:1500,spaces:1100,status:'open'},
+ {id:'p5',order:5,code:'P5',nameGu:'પોલીસ સ્ટેશન સામે',nameEn:'Opposite police station',side:'mahuva',capacity:700,spaces:90,status:'filling'},
+ {id:'p6',order:6,code:'P6',nameGu:'રામવાડી પાર્કિંગ',nameEn:'Ramvadi parking',side:'mahuva',capacity:2000,spaces:1400,status:'open'},
+ {id:'p7',order:7,code:'P7',nameGu:'મહુવા રોડ (બસ)',nameEn:'Mahuva road (buses)',side:'mahuva',capacity:150,spaces:0,status:'closed'}
+].map((l,i)=>({...l,updatedAt:Date.now()-[2,6,14,1,9,22,45][i]*60000}));
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let lang='gu';try{lang=localStorage.getItem('bpLang')||'gu'}catch(e){}
+let side='all';try{side=localStorage.getItem('bpSide')||'all'}catch(e){}
+let lots=[],mode='loading',db=null,sel=null,dirty=false;
+
+const t=(k,v={})=>(L[lang][k]??k).replace(/\{(\w+)\}/g,(_,x)=>v[x]);
+const num=n=>{const s=Number(n||0).toLocaleString('en-IN');return lang==='gu'?s.replace(/\d/g,d=>'૦૧૨૩૪૫૬૭૮૯'[d]):s};
+const nm=l=>lang==='gu'?(l.nameGu||l.nameEn):(l.nameEn||l.nameGu);
+const okSt=s=>ST.includes(s)?s:'closed';
+const mins=l=>Math.max(0,Math.round((Date.now()-(Number(l.updatedAt)||0))/60000));
+function ago(l){const m=mins(l);if(m<1)return t('justNow');if(m<60)return t('ago',{n:num(m)});return t('agoH',{n:num(Math.floor(m/60))})}
+
+function texts(){
+ document.documentElement.lang=lang;
+ document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));
+ $('#lang').textContent=lang==='gu'?'English':'ગુજરાતી';
+ $('#sides').innerHTML=SIDES.map(s=>`<button class="chip" data-s="${s}" aria-pressed="${s===side}">${esc(t(s))}</button>`).join('');
+ const vol=location.hash==='#volunteer';
+ $('#views').innerHTML=[['pub','vPub'],['vol','vVol']].map(([v,k])=>`<button data-v="${v}" aria-pressed="${(v==='vol')===vol}">${esc(t(k))}</button>`).join('');
+}
+function modeLine(){
+ for(const [m,tx] of [['#mode','#modeTxt'],['#mode2','#modeTxt2']]){
+  $(m).className='mode '+(mode==='live'?'live':'');
+  $(tx).textContent=t(mode==='live'?'live':mode==='demo'?'demo':'loading');
+ }
+}
+function cards(){
+ const list=lots.filter(l=>side==='all'||l.side===side);
+ if(mode==='loading'){$('#cards').innerHTML='';return}
+ if(!list.length){$('#cards').innerHTML=`<p class="empty">${esc(t('none'))}</p>`;return}
+ $('#cards').innerHTML=list.map(l=>{
+  const s=okSt(l.status),stale=mins(l)>=STALE_MIN&&s!=='closed';
+  const sp=s==='closed'?'':(Number(l.spaces)>0&&s!=='full'?t('spaces',{n:esc(num(l.spaces))}):esc(t('noSpaces')));
+  const map=/^https:\/\//.test(l.mapUrl||'')?`<a href="${esc(l.mapUrl)}" target="_blank" rel="noopener">${esc(t('dir'))}</a>`:'';
+  return `<article class="card ${s}"><div class="code">${esc(l.code)}</div><div class="nm">${esc(nm(l))}</div>
+   <div class="st">${esc(t(s))}</div>${sp?`<div class="sp">${sp}</div>`:''}
+   ${stale?`<div class="stale">${esc(t('stale'))}</div>`:''}
+   <div class="up">${esc(ago(l))}</div>${map}</article>`}).join('');
+}
+function picker(){
+ $('#picker').innerHTML=lots.map(l=>`<button class="pick" data-id="${esc(l.id)}" aria-pressed="${l.id===sel}"><span class="dot" style="background:var(--${({open:'open',filling:'fill',full:'full',closed:'closed'})[okSt(l.status)]})"></span>${esc(l.code)}</button>`).join('');
+ const l=lots.find(x=>x.id===sel);
+ $('#panel').hidden=!l;if(!l)return;
+ $('#pName').textContent=l.code+' · '+nm(l);
+ $('#pNow').textContent=t('now',{s:t(okSt(l.status))})+' · '+ago(l);
+ $('#stbtns').innerHTML=ST.map(s=>`<button class="sb ${s}" data-st="${s}" aria-pressed="${okSt(l.status)===s}">${esc(t(s))}</button>`).join('');
+ $('#pCap').textContent=l.capacity?t('cap',{n:num(l.capacity)}):'';
+ if(!dirty&&document.activeElement!==$('#spaces'))$('#spaces').value=Number(l.spaces)||0;
+}
+function render(){texts();modeLine();const vol=location.hash==='#volunteer';$('#pub').hidden=vol;$('#vol').hidden=!vol;cards();picker()}
+
+let tt;function toast(m,bad){const e=$('#toast');e.textContent=m;e.className='on'+(bad?' err':'');clearTimeout(tt);tt=setTimeout(()=>e.className='',2500)}
+
+async function save(id,patch){
+ patch.updatedAt=Date.now();
+ if(mode!=='live'){Object.assign(lots.find(l=>l.id===id)||{},patch);render();toast(t('saved'));return true}
+ try{await db.doc('lots/'+id).update(patch);toast(t('saved'));return true}catch(e){toast(t('err'),true);return false}
+}
+function autoStatus(l,sp){if(okSt(l.status)==='closed')return 'closed';if(sp<=0)return 'full';const c=Number(l.capacity)||0;return c&&sp/c<0.3?'filling':'open'}
+
+$('#lang').addEventListener('click',()=>{lang=lang==='gu'?'en':'gu';try{localStorage.setItem('bpLang',lang)}catch(e){}render()});
+$('#sides').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;side=b.dataset.s;try{localStorage.setItem('bpSide',side)}catch(e){}render()});
+$('#picker').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(!b)return;sel=b.dataset.id;dirty=false;picker()});
+$('#stbtns').addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(!b||!sel)return;const p={status:b.dataset.st};if(b.dataset.st==='full')p.spaces=0;save(sel,p)});
+document.querySelector('.step').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;const i=$('#spaces');i.value=Math.max(0,(Number(i.value)||0)+Number(b.dataset.d));dirty=true});
+$('#spaces').addEventListener('input',()=>dirty=true);
+$('#saveSp').addEventListener('click',async()=>{const l=lots.find(x=>x.id===sel);if(!l)return;const sp=Math.max(0,Math.round(Number($('#spaces').value)||0));if(await save(sel,{spaces:sp,status:autoStatus(l,sp)}))dirty=false});
+$('#views').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;if(b.dataset.v==='vol')location.hash='volunteer';else location.hash='';scrollTo(0,0)});
+addEventListener('hashchange',render);
+addEventListener('claude:export',e=>e.detail.setRows('#cards',lots.map(l=>({Lot:l.code,Name:nm(l),Side:t(l.side),Status:t(okSt(l.status)),'Spaces free':String(l.spaces??''),Updated:ago(l)}))));
+setInterval(()=>{cards();if(!$('#vol').hidden)picker()},30000);
+
+function demo(){if(mode==='live')return;mode='demo';if(!lots.length)lots=SAMPLE.map(l=>({...l}));render()}
+render();
+(async()=>{
+ const timer=setTimeout(demo,10000);
+ try{db=window.claude?.use?await window.claude.use('db'):null}catch(e){db=null}
+ if(!db){clearTimeout(timer);demo();return}
+ db.collection('lots').onSnapshot(s=>{clearTimeout(timer);mode='live';lots=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.order||0)-(b.order||0));render()},()=>{clearTimeout(timer);demo()});
+})();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
